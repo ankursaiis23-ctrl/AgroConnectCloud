@@ -1,0 +1,16 @@
+{
+    "name": "AgroConnect",
+    "short_name": "AgroConnect",
+    "start_url": ".",
+    "display": "standalone",
+    "background_color": "#f0fdf4",
+    "theme_color": "#15803d",
+    "icons": [
+        {
+            "src": "icon.svg",
+            "type": "image/svg+xml",
+            "sizes": "any",
+            "purpose": "any maskable"
+        }
+    ]
+}

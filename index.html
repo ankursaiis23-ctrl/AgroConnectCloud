@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgroConnect</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#15803d">
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+</head>
+<body>
+    <div id="app-container">
+        <!-- Header -->
+        <header style="display: flex; justify-content: space-between; align-items: center;">
+            <h1 id="header-title">AgroConnect</h1>
+            <div style="display: flex; gap: 8px;">
+                <button id="btn-dark-mode" class="btn-text" style="color: white; padding: 0;">
+                    <span class="material-icons-round" title="Toggle Theme" id="dark-mode-icon">dark_mode</span>
+                </button>
+                <button id="btn-logout" class="btn-text" style="color: white; padding: 0; display: none;">
+                    <span class="material-icons-round" title="Logout">logout</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Login View Overlay -->
+        <div id="login-view" style="position: absolute; top:0; left:0; width:100%; height:100%; z-index: 50; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 24px; background: var(--bg-color);">
+            <div class="glass form-card" style="width: 100%; text-align: center;">
+                <h2 style="color: var(--primary); font-size: 1.8rem; margin-bottom: 8px;">AgroConnect</h2>
+                <p style="color: var(--text-muted); margin-bottom: 24px; font-size: 0.9rem;">Please login to access the platform</p>
+                <input type="email" id="login-email" placeholder="Email Address">
+                <input type="password" id="login-password" placeholder="Password">
+                <button class="btn-primary" id="btn-login" style="margin-top: 16px;">Login</button>
+                <button class="btn-text" id="btn-signup" style="width: 100%; margin-top: 8px;">Create New Account</button>
+                <p id="auth-error" style="color: #dc2626; margin-top: 12px; font-size: 0.85rem; display: none;"></p>
+            </div>
+        </div>
+
+        <!-- Main Content Area -->
+        <main id="main-content">
+            
+            <!-- Weather Module -->
+            <section id="tab-weather" class="tab-content active">
+                <div class="weather-card glass">
+                    <div class="card-header">
+                        <span class="material-icons-round">location_on</span>
+                        <h2 id="weather-location">Loading...</h2>
+                    </div>
+                    <div class="weather-main">
+                        <h1 id="weather-temp">--°C</h1>
+                        <p id="weather-condition">Please wait...</p>
+                    </div>
+                    <div class="weather-details">
+                        <span class="material-icons-round">water_drop</span>
+                        <span id="weather-humidity">Humidity: --%</span>
+                    </div>
+                    <hr>
+                    <div class="advisory">
+                        <strong>Advisory:</strong> <span id="weather-advisory">Fetching best practices...</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Crop Assistant Module -->
+            <section id="tab-crops" class="tab-content">
+                <div class="form-card glass">
+                    <h2 style="margin-bottom: 16px;">Crop Assistant</h2>
+                    
+                    <h3 style="font-size: 1.1rem; color: var(--primary);">1. Recommendations</h3>
+                    <p style="color:var(--text-muted); margin-bottom: 12px; font-size: 0.9rem;">Enter details to get suggestions</p>
+                    <input type="text" id="soil-input" placeholder="Soil Type (e.g., Loamy, Clay)">
+                    <input type="text" id="season-input" placeholder="Season (e.g., Summer, Monsoon)">
+                    <button class="btn-primary" id="btn-get-crops">Get Recommendations</button>
+                    <div id="crop-results" class="results-container" style="margin-top: 16px; margin-bottom: 24px;"></div>
+
+                    <hr style="margin: 16px 0; border-top: 1px dashed rgba(0,0,0,0.1);">
+
+                    <h3 style="font-size: 1.1rem; color: var(--primary);">2. Interactive Diagnosis</h3>
+                    <p style="color:var(--text-muted); margin-bottom: 8px; font-size: 0.9rem;">Select observed symptoms</p>
+                    <select id="symptom-select" style="width: 100%; padding: 14px; margin: 8px 0; border-radius: 12px; border: 1px solid #d1d5db; font-family: inherit; font-size: 1rem; background: rgba(var(--surface-rgb, 255, 255, 255), 0.9); color: var(--text-main); outline: none;">
+                        <option value="">-- Select Symptom --</option>
+                        <option value="yellow_leaves">Yellowing Leaves</option>
+                        <option value="brown_spots">Brown Spots on Stems/Leaves</option>
+                        <option value="wilting">Sudden Wilting</option>
+                        <option value="white_powder">White Powdery Coating</option>
+                    </select>
+                    <button class="btn-primary" id="btn-diagnose">Diagnose Crop</button>
+                    <div id="diagnosis-results" class="results-container" style="margin-top: 16px;"></div>
+                </div>
+            </section>
+
+            <!-- Market Price Module -->
+            <section id="tab-market" class="tab-content">
+                <h2 style="margin-bottom: 8px;">Market Trends</h2>
+                <div class="glass" style="padding: 16px; margin-bottom: 16px;">
+                    <canvas id="marketChart" style="width: 100%; height: 200px; display: block;"></canvas>
+                </div>
+                <h2 style="margin-bottom: 16px; margin-top: 24px;">Current Prices</h2>
+                <div id="market-list" class="list-container">
+                    <!-- Populated by JS -->
+                </div>
+            </section>
+
+            <!-- Marketplace Module -->
+            <section id="tab-marketplace" class="tab-content">
+                <div class="marketplace-header">
+                    <h2>P2P Marketplace</h2>
+                    <button class="btn-fab" id="btn-open-sell-modal">
+                        <span class="material-icons-round">add</span>
+                    </button>
+                </div>
+                <div id="product-list" class="list-container">
+                    <!-- Populated by JS -->
+                </div>
+            </section>
+
+            <!-- Farm Planner Module -->
+            <section id="tab-planner" class="tab-content">
+                <h2>Farm Activity Planner</h2>
+                <div class="form-card glass" style="margin-top: 16px; margin-bottom: 24px;">
+                    <p style="color:var(--text-muted); margin-bottom: 12px; font-size: 0.9rem;">Add a new task</p>
+                    <input type="text" id="task-input" placeholder="E.g., Irrigate field 2">
+                    <input type="date" id="task-date">
+                    <button class="btn-primary" id="btn-add-task">Add Task</button>
+                </div>
+                <div id="task-list" class="list-container">
+                    <!-- Populated by JS -->
+                </div>
+            </section>
+
+            <!-- Government Schemes Module -->
+            <section id="tab-schemes" class="tab-content">
+                <h2>Government Schemes</h2>
+                <p style="color:var(--text-muted); margin-bottom: 16px; font-size: 0.9rem; margin-top: 4px;">Discover subsidies & schemes to support your farming.</p>
+                <div id="scheme-list" class="list-container">
+                    <!-- Populated by JS -->
+                </div>
+            </section>
+
+            <!-- Community Forum Module -->
+            <section id="tab-forum" class="tab-content">
+                <div class="marketplace-header">
+                    <h2>Community Forum</h2>
+                    <button class="btn-fab" id="btn-open-forum-modal">
+                        <span class="material-icons-round">edit</span>
+                    </button>
+                </div>
+                <div id="forum-list" class="list-container">
+                    <!-- Populated by JS -->
+                </div>
+            </section>
+
+        </main>
+
+        <!-- Bottom Navigation -->
+        <div class="bottom-nav-container glass-nav">
+            <nav class="bottom-nav">
+                <button class="nav-item active" data-target="weather" id="nav-btn-weather">
+                    <span class="material-icons-round">cloud</span>
+                    <span>Weather</span>
+                </button>
+                <button class="nav-item" data-target="crops" id="nav-btn-crops">
+                    <span class="material-icons-round">eco</span>
+                    <span>Crops</span>
+                </button>
+                <button class="nav-item" data-target="market" id="nav-btn-market">
+                    <span class="material-icons-round">show_chart</span>
+                    <span>Market</span>
+                </button>
+                <button class="nav-item" data-target="marketplace" id="nav-btn-marketplace">
+                    <span class="material-icons-round">storefront</span>
+                    <span>Buy/Sell</span>
+                </button>
+                <button class="nav-item" data-target="planner" id="nav-btn-planner">
+                    <span class="material-icons-round">calendar_today</span>
+                    <span>Planner</span>
+                </button>
+                <button class="nav-item" data-target="schemes" id="nav-btn-schemes">
+                    <span class="material-icons-round">policy</span>
+                    <span>Schemes</span>
+                </button>
+                <button class="nav-item" data-target="forum" id="nav-btn-forum">
+                    <span class="material-icons-round">forum</span>
+                    <span>Forum</span>
+                </button>
+            </nav>
+        </div>
+    </div>
+
+    <!-- Sell Modal -->
+    <div id="sell-modal" class="modal">
+        <div class="modal-content glass">
+            <h2 style="margin-bottom: 16px;">Sell a Product</h2>
+            <input type="text" id="prod-name" placeholder="Product Name">
+            <input type="text" id="prod-desc" placeholder="Description">
+            <input type="number" id="prod-price" placeholder="Price (₹)">
+            <input type="file" id="prod-image" accept="image/*" style="margin: 8px 0; width: 100%; font-size: 0.9rem;">
+            <div class="modal-actions">
+                <button class="btn-text" id="btn-cancel-sell">Cancel</button>
+                <button class="btn-primary" style="width: auto;" id="btn-add-product">List Item</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scheme Details Modal -->
+    <div id="scheme-modal" class="modal">
+        <div class="modal-content glass">
+            <h2 id="scheme-modal-title" style="margin-bottom: 12px; font-size: 1.3rem;">Scheme Title</h2>
+            <p id="scheme-modal-desc" style="color: var(--text-muted); font-size: 0.95rem; line-height: 1.5; margin-bottom: 12px;">Description...</p>
+            <div style="background: rgba(21, 128, 61, 0.1); padding: 12px; border-radius: 8px; margin-bottom: 16px;">
+                <strong>Eligibility:</strong> <span id="scheme-modal-eligibility">...</span>
+            </div>
+            <div class="modal-actions">
+                <button class="btn-text" id="btn-close-scheme">Close</button>
+                <button class="btn-primary" style="width: auto;">Apply Now</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Forum Ask Modal -->
+    <div id="forum-modal" class="modal">
+        <div class="modal-content glass">
+            <h2 style="margin-bottom: 16px;">Ask the Community</h2>
+            <input type="text" id="forum-q-title" placeholder="Question Title">
+            <textarea id="forum-q-desc" placeholder="Provide more details..." style="width: 100%; padding: 14px; margin: 8px 0; border-radius: 12px; border: 1px solid #d1d5db; font-family: inherit; font-size: 1rem; resize: vertical; min-height: 100px; background: rgba(var(--surface-rgb, 255, 255, 255), 0.9); outline: none; color: var(--text-main);"></textarea>
+            <div class="modal-actions">
+                <button class="btn-text" id="btn-cancel-forum">Cancel</button>
+                <button class="btn-primary" style="width: auto;" id="btn-post-forum">Post Question</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase Compat Scripts for file:// protocol -->
+    <script src="https://www.gstatic.com/firebasejs/10.9.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.9.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.9.0/firebase-database-compat.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="app.js"></script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js');
+            });
+        }
+    </script>
+</body>
+</html>
